@@ -38,6 +38,7 @@ public class EditoraService {
         editoraAtualizada.setPais(dadosEditora.getPais());
         editoraAtualizada.setSite(dadosEditora.getSite());
         editoraAtualizada.setLivros(dadosEditora.getLivros());
+        editoraAtualizada.setFotoId(dadosEditora.getFotoId());
         return salvarEditora(editoraAtualizada);
     }
 

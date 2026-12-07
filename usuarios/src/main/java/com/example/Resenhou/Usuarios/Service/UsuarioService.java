@@ -108,6 +108,7 @@ public class UsuarioService {
         usuarioAtualizado.setNome(DadosUsuario.getUsername());
         usuarioAtualizado.setEmail(DadosUsuario.getEmail());
         usuarioAtualizado.setCpf(DadosUsuario.getCpf());
+        usuarioAtualizado.setSenha(DadosUsuario.getSenha());
         return salvarUsuario(usuarioAtualizado);
     }
 
