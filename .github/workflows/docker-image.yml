@@ -9,8 +9,16 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [catalogo, resenhou-web, leitura, usuarios, mongodb, mysql]
 
     steps:
-    - uses: actions/checkout@v4
-    - name: Build the Docker image
-      run: docker build . --file Dockerfile --tag my-image-name:$(date +%s)
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+      - name: Build da imagem Docker (${{ matrix.service }})
+        run: |
+          docker build . \
+            --file ${{ matrix.service }}/Dockerfile \
+            --tag ${{ matrix.service }}:$(date +%s)
