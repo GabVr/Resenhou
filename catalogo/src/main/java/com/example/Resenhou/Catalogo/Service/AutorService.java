@@ -49,7 +49,7 @@ public class AutorService {
         autorAtualizado.setNacionalidade(dadosAutor.getNacionalidade());
         autorAtualizado.setLivros(dadosAutor.getLivros());
         autorAtualizado.setDataNascimento(dadosAutor.getDataNascimento());
-
+        autorAtualizado.setFotoId(dadosAutor.getFotoId());
         return salvarAutor(autorAtualizado);
     }
 

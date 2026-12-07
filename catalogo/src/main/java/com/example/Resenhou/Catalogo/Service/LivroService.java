@@ -137,6 +137,8 @@ public class LivroService {
         livroAtualizado.setDataPublicacao(dadosLivro.getDataPublicacao());
         livroAtualizado.setAutores(dadosLivro.getAutores());
         livroAtualizado.setEditora(dadosLivro.getEditora());
+        livroAtualizado.setUrlArquivo(dadosLivro.getUrlArquivo());
+        livroAtualizado.setFotoId(dadosLivro.getFotoId());
         return salvarLivro(livroAtualizado);
     }
 
