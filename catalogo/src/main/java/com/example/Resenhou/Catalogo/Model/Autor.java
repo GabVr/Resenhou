@@ -47,4 +47,7 @@ public class Autor {
    @ManyToMany(mappedBy = "autores", fetch = FetchType.LAZY)
    @JsonIgnore
    private Set<Livro> livros = new HashSet<>();
+
+   @Column(name = "foto_id", length = 24)
+   private String fotoId;
 }

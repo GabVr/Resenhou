@@ -1,6 +1,7 @@
 package com.example.Resenhou.Usuarios.Config;
 
 import com.example.Resenhou.Usuarios.Model.Usuario;
+import com.example.Resenhou.Usuarios.Model.UsuarioTipo;
 import com.example.Resenhou.Usuarios.Repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
@@ -31,6 +32,9 @@ public class DataInitializer {
     @Value("${INITIAL_USER_BIO}")
     private String biografia;
 
+    @Value("${INITIAL_USER_TIPO}")
+    private UsuarioTipo tipoUsuario;
+
     @Bean
     CommandLineRunner inicializarDados(
             UsuarioRepository usuarioRepository,
@@ -49,6 +53,7 @@ public class DataInitializer {
                 usuario.setDataCadastro(LocalDate.now());
                 usuario.setBiografia(biografia);
                 usuario.setCpf(cpf);
+                usuario.setTipo(tipoUsuario);
 
                 usuarioRepository.save(usuario);
 

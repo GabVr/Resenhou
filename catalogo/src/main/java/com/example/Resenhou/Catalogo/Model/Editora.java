@@ -40,4 +40,7 @@ public class Editora {
     @OneToMany(mappedBy = "editora", fetch = FetchType.LAZY)
     @JsonIgnore
     private List<Livro> livros = new ArrayList<>();
+
+    @Column(name = "foto_id", length = 24)
+    private String fotoId;
 }
