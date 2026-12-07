@@ -17,6 +17,25 @@ services:
       timeout: 5s
       retries: 5
 
+  mongodb:
+    image: mongo:latest
+    container_name: resenhou02_db
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    env_file:
+      - .env
+      - .env.properties
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh -u $$MONGO_INITDB_ROOT_USERNAME -p $$MONGO_INITDB_ROOT_PASSWORD --authenticationDatabase admin --quiet --eval 'quit(db.runCommand({ ping: 1 }).ok ? 0 : 2)'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+
   catalogo:
       build:
         context: .
@@ -35,40 +54,47 @@ services:
 
 
   leitura:
-      build:
-        context: .
-        dockerfile: leitura/Dockerfile
-      container_name: leitura-app
-      restart: unless-stopped
-
-      ports:
-        - "8082:8080"
-      depends_on:
-        mysql:
-          condition: service_healthy
-      env_file:
-        - .env
-        - .env.properties
-
-  usuarios:
     build:
-     context: .
-     dockerfile: usuarios/Dockerfile
-    container_name: usuario-app
+      context: .
+      dockerfile: leitura/Dockerfile
+    container_name: leitura-app
     restart: unless-stopped
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://admin:resenhouWEB123@mongodb:27017/resenhou02?authSource=admin
     ports:
-      - "8083:8080"
+      - "8082:8080"
     depends_on:
       mysql:
         condition: service_healthy
-
+      mongodb:
+        condition: service_healthy
     env_file:
-      - .env
       - .env.properties
+      - .env
+
+  usuarios:
+      build:
+        context: .
+        dockerfile: usuarios/Dockerfile
+      container_name: usuario-app
+      restart: unless-stopped
+      environment:
+        SPRING_DATA_MONGODB_URI: mongodb://admin:resenhouWEB123@mongodb:27017/resenhou02?authSource=admin
+      ports:
+        - "8083:8080"
+      depends_on:
+        mysql:
+          condition: service_healthy
+        mongodb:
+          condition: service_healthy
+      env_file:
+        - .env.properties
+        - .env
 
   resenhou-web:
     environment:
       USUARIOS_URL: http://usuarios:8080
+      SPRING_DATA_MONGODB_URI: mongodb://admin:resenhouWEB123@mongodb:27017/resenhou02?authSource=admin
     build:
       context: ./resenhou-web
       dockerfile: Dockerfile
@@ -79,12 +105,14 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-
+      mongodb:
+        condition: service_healthy
     env_file:
-      - .env
       - .env.properties
+      - .env
 
 volumes:
   db_data:
+  mongo_data:
 
 
