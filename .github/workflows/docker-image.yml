@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [catalogo, resenhou-web, leitura, usuarios]
+        service: [catalogo, leitura, usuarios]
 
     steps:
       - name: Baixar repositório

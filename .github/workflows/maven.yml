@@ -25,6 +25,10 @@ jobs:
           cache: maven
           cache-dependency-path: ${{ matrix.service }}/pom.xml
 
+      - name: Instalar módulo compartilhado (exceptions)
+        working-directory: ./exceptions # Ajuste se a pasta tiver outro nome
+        run: mvn -B install -DskipTests
+
       - name: Build ${{ matrix.service }} with Maven
         working-directory: ./${{ matrix.service }}
         run: mvn -B package --file pom.xml
