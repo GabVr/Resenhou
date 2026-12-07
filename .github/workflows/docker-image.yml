@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [catalogo, resenhou-web, leitura, usuarios, mongodb, mysql]
+        service: [catalogo, resenhou-ui, leitura, usuarios]
 
     steps:
       - name: Baixar repositório
