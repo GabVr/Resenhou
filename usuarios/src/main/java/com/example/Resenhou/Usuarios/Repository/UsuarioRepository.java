@@ -2,6 +2,7 @@ package com.example.Resenhou.Usuarios.Repository;
 
 
 import com.example.Resenhou.Usuarios.Model.Usuario;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -18,11 +19,14 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
     @Override
     List<Usuario> findAll();
 
-    Optional<Usuario> findByNomeContainingIgnoreCase(String nome);
-    boolean existsByNomeContainingIgnoreCase(String nome);
+    Optional<Usuario> findByNomeContainingIgnoreCase(String nome);;
+
+
     Optional<Usuario> findByUsernameIgnoreCase(String username);
     @Override
     boolean existsById(Integer id);
+
+
     Optional<Usuario> findByEmail(String email);
     void deleteById(int id);
 }

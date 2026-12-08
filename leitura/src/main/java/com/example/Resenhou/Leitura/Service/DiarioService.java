@@ -4,6 +4,10 @@ import com.example.Resenhou.Exception.ResourceNotFound;
 import com.example.Resenhou.Leitura.Config.UsuarioAtual;
 import com.example.Resenhou.Leitura.Model.Diario;
 import com.example.Resenhou.Leitura.Repository.DiarioRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -96,6 +100,7 @@ public class DiarioService {
         return diarioRepository.findAllByUsuarioId(usuarioAtual.getId());
     }
 
+    @Cacheable(value = "diarioPorUsuario", key="#usuarioId + '-' + @usuarioAtual.getId()")
     public List<Diario> encontrarDiarioPorUsuario(Integer usuarioId) {
         if (!usuarioAtual.getId().equals(usuarioId)) {
             throw new ResourceNotFound("Leituras não encontradas");
@@ -104,6 +109,7 @@ public class DiarioService {
         return encontrarTodosDiarios();
     }
 
+    @Cacheable(value="diarioPorId", key="#id + '-' + @usuarioAtual.getId()")
     public Diario encontrarDiarioPorId(Integer id) {
         return diarioRepository
                 .findByIdAndUsuarioId(id, usuarioAtual.getId())
@@ -111,6 +117,7 @@ public class DiarioService {
                         new ResourceNotFound("Leitura não encontrada"));
     }
 
+    @Cacheable(value="diarioPorLivro", key="#livroId + '-' + @usuarioAtual.getId()")
     public List<Diario> encontrarDiarioPorLivro(Integer livroId) {
         return diarioRepository.findAllByUsuarioIdAndLivroId(
                 usuarioAtual.getId(),
@@ -119,6 +126,16 @@ public class DiarioService {
     }
 
     @Transactional
+    @Caching(
+            put = {
+                    @CachePut(value="diarioPorId", key="#result.id + '-' + @usuarioAtual.getId()"),
+
+            },
+            evict = {
+                    @CacheEvict(value="diarioPorUsuario", key="#result.usuarioId  + '-' + @usuarioAtual.getId()"),
+                    @CacheEvict(value="diarioPorLivro", allEntries = true)
+            }
+    )
     public Diario atualizarDiario(Integer idDiario, Diario dados) {
         Diario diario = encontrarDiarioPorId(idDiario);
 
@@ -133,8 +150,16 @@ public class DiarioService {
         return diarioRepository.save(diario);
     }
 
+    @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "diarioPorId", key = "#idDiario + '-' + @usuarioAtual.getId()"),
+            @CacheEvict(value = "diarioPorUsuario", key = "@usuarioAtual.getId() + '-' + @usuarioAtual.getId()"),
+            @CacheEvict(value = "diarioPorLivro", allEntries = true)
+    })
     public void deletarDiarioPorId(int idDiario){
-        encontrarDiarioPorId(idDiario);
+        if (!diarioRepository.existsById(idDiario)) {
+            throw new ResourceNotFound("Não foi possível encontrar o Diário");
+        }
         diarioRepository.deleteById(idDiario);
     }
 }

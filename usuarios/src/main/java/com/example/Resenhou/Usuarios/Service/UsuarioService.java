@@ -10,6 +10,10 @@ import com.resend.core.exception.ResendException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -47,6 +51,7 @@ public class UsuarioService {
         return cpf.replaceAll("\\D", "");
     }
 
+    @Cacheable(value = "usuarioPorUsername", key = "#username.toLowerCase()")
     public Usuario encontrarPorUsername(String username) {
         return usuarioRepository.findByUsernameIgnoreCase(username)
                 .orElseThrow(() ->
@@ -91,10 +96,12 @@ public class UsuarioService {
         return novoUsuario;
     }
 
+    @Cacheable(value ="usuarioPorNome", key="#nomeUsuario.toLowerCase()")
     public Usuario encontrarUsuarioPorNome(String nomeUsuario){
         return usuarioRepository.findByNomeContainingIgnoreCase(nomeUsuario).orElseThrow(() -> new NameErrorException("O nome desse usuário não foi encontrado."));
     }
 
+    @Cacheable(value ="usuarioPorId", key="#idUsuario")
     public Usuario encontrarUsuarioId(Integer idUsuario){
     return usuarioRepository.findById(idUsuario).orElseThrow( () -> new UserNotFoundException("Não foi possível encontrar o usuário por meio do ID"));
     }
@@ -103,15 +110,33 @@ public class UsuarioService {
         return usuarioRepository.findAll();
     }
 
+    @Caching(
+            put = {
+                    @CachePut(value = "usuarioPorId", key = "#result.id"),
+                    @CachePut(value = "usuarioPorUsername", key = "#result.username.toLowerCase()")
+            },
+            evict = {
+                    @CacheEvict(value = "usuarioPorNome", allEntries = true)
+            }
+    )
     public Usuario atualizarUsuarioPorId(Integer idUsuario, Usuario DadosUsuario){
         Usuario usuarioAtualizado = encontrarUsuarioId(idUsuario);
-        usuarioAtualizado.setNome(DadosUsuario.getUsername());
+        usuarioAtualizado.setNome(DadosUsuario.getNome());
         usuarioAtualizado.setEmail(DadosUsuario.getEmail());
         usuarioAtualizado.setCpf(DadosUsuario.getCpf());
         usuarioAtualizado.setSenha(DadosUsuario.getSenha());
         return salvarUsuario(usuarioAtualizado);
     }
 
+    @Caching(
+            put = {
+                    @CachePut(value = "usuarioPorId", key = "#result.id"),
+                    @CachePut(value = "usuarioPorUsername", key = "#result.username.toLowerCase()")
+            },
+            evict = {
+                    @CacheEvict(value = "usuarioPorNome", allEntries = true)
+            }
+    )
     public Usuario atualizarPerfil(
         String username,
         String nome,
@@ -129,6 +154,10 @@ public class UsuarioService {
         return usuarioRepository.save(usuario);
     }
 
+    @Caching(evict = {
+            @CacheEvict(value = "usuarioPorId", allEntries = true),
+            @CacheEvict(value = "usuarioPorUsername", allEntries = true)
+    })
     public void atualizarSenha(AtualizarSenhaDTO dados) {
 
         Usuario usuario = usuarioRepository.findByEmail(dados.getEmail())
@@ -172,8 +201,15 @@ public class UsuarioService {
         }
     }
 
+    @Caching(evict = {
+            @CacheEvict(value = "usuarioPorId", key = "#idUsuario"),
+            @CacheEvict(value = "usuarioPorUsername", allEntries = true),
+            @CacheEvict(value = "usuarioPorNome", allEntries = true)
+    })
     public void deletarUsuarioPorId(int idUsuario){
-        encontrarUsuarioId(idUsuario);
+        if(!usuarioRepository.existsById(idUsuario)){
+            throw new UserNotFoundException("Usuário não foi encontrado.");
+        }
         usuarioRepository.deleteById(idUsuario);
     }
 }
