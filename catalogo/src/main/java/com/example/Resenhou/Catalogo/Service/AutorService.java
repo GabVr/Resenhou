@@ -6,6 +6,10 @@ import com.example.Resenhou.Catalogo.Repository.AutorRepository;
 import com.example.Resenhou.Exception.DataFormatException;
 import com.example.Resenhou.Exception.ResourceNotFound;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -33,14 +37,22 @@ public class AutorService {
         return autorRepository.findAll();
     }
 
+    @Cacheable(value = "autorPorId", key="#id")
     public Autor encontrarAutorPorId(Integer id) {
         return autorRepository.findById(id).orElseThrow(() -> new ResourceNotFound("Não foi possível encontrar autor por ID"));
     }
 
+    @Cacheable(value = "autorPorNome", key="#nomeAutor.trim().toLowerCase()")
     public List<Autor> encontrarAutorPorNome(String nomeAutor) {
         return autorRepository.findByNomeContainingIgnoreCase(nomeAutor);
     }
 
+   @Caching(
+           put={
+                   @CachePut(value = "autorPorId", key="#result.id")
+           },
+           evict = {@CacheEvict(value = "autorPorNome", allEntries = true)}
+   )
     public Autor atualizarAutorPorId(Integer id, Autor dadosAutor) {
         Autor autorAtualizado = encontrarAutorPorId(id);
 
@@ -53,6 +65,12 @@ public class AutorService {
         return salvarAutor(autorAtualizado);
     }
 
+    @Caching(
+            evict = {
+                    @CacheEvict(value = "autorPorId", key="#id"),
+                    @CacheEvict(value = "autorPorNome", allEntries = true)
+            }
+    )
     public void deletarAutorPorId(int id) {
         encontrarAutorPorId(id);
         autorRepository.deleteById(id);

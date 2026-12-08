@@ -19,8 +19,6 @@ public interface LivroRepository extends JpaRepository<Livro, Integer> {
 
     void deleteById(int id);
 
-    boolean existsByNomeContainingIgnoreCase(String nome);
-
     @Override
     List<Livro> findAll();
 
