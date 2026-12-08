@@ -6,6 +6,10 @@ import com.example.Resenhou.Exception.ResourceNotFound;
 import com.example.Resenhou.Leitura.Model.Lista;
 import com.example.Resenhou.Leitura.Repository.ListaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import com.example.Resenhou.Leitura.Model.ItemLista;
 import org.springframework.http.HttpStatus;
@@ -52,6 +56,7 @@ public class ListaService {
         return listaRepository.findAllByUsuarioId(usuarioAtual.getId());
     }
 
+    @Cacheable(value = "listasPorUsuario", key="#usuarioId + '-' + @usuarioAtual.getId()")
     public Lista encontrarListasPorUsuario(Integer usuarioId) {
         if (!usuarioAtual.getId().equals(usuarioId)) {
             throw new ResourceNotFound("Lista não encontrada");
@@ -63,11 +68,13 @@ public class ListaService {
                         new ResourceNotFound("Lista não encontrada"));
     }
 
+    @Cacheable(value = "listasPorNome", key = "#nome.trim().toLowerCase()")
     public List<Lista> encontrarPorNome(String nome) {
         return listaRepository
                 .findByPublicaTrueAndNomeContainingIgnoreCase(nome.trim());
     }
 
+    @Cacheable(value = "listasPorId", key="#id + '-' + @usuarioAtual.getId()")
     public Lista encontrarListaPorId(Integer id) {
         return listaRepository
                 .findByIdAndUsuarioId(id, usuarioAtual.getId())
@@ -75,6 +82,7 @@ public class ListaService {
                         new ResourceNotFound("Lista não encontrada"));
     }
 
+    @Cacheable(value = "visualizarListas", key="#id + '-' + @usuarioAtual.getId()")
     public Lista visualizarListaPorId(Integer id) {
         Lista lista = listaRepository.findById(id)
                 .orElseThrow(() ->
@@ -91,6 +99,7 @@ public class ListaService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = "listasPorLivro", key="#livroId + '-' + @usuarioAtual.getId()")
     public Lista encontrarListaPorLivro(Integer livroId) {
         return encontrarTodasListas().stream()
                 .filter(lista ->
@@ -104,6 +113,13 @@ public class ListaService {
     }
 
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "listasPorId", key = "#idLista + '-' + @usuarioAtual.getId()"),
+            @CacheEvict(value = "visualizarListas", allEntries = true),
+            @CacheEvict(value = "listasPorUsuario", allEntries = true),
+            @CacheEvict(value = "listasPorLivro", allEntries = true),
+            @CacheEvict(value = "listasPorNome", allEntries = true)
+    })
     public Lista atualizarLista(Integer idLista, Lista dados) {
         Lista lista = encontrarListaPorId(idLista);
 
@@ -118,6 +134,13 @@ public class ListaService {
     }
 
     @Transactional
+    @Caching (evict = {
+        @CacheEvict(value = "listasPorId", key = "#idLista + '-' + @usuarioAtual.getId()"),
+        @CacheEvict(value = "visualizarListas", allEntries = true),
+        @CacheEvict(value = "listasPorUsuario", allEntries = true),
+        @CacheEvict(value = "listasPorLivro", allEntries = true),
+        @CacheEvict(value = "listasPorNome", allEntries = true)
+    })
     public void deletarListaPorId(int idLista){
         encontrarListaPorId(idLista);
         listaRepository.deleteById(idLista);
