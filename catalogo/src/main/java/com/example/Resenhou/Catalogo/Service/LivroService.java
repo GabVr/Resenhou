@@ -9,6 +9,10 @@ import com.example.Resenhou.Catalogo.Repository.GeneroRepository;
 import com.example.Resenhou.Exception.ResourceNotFound;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.example.Resenhou.Catalogo.Repository.EditoraRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import com.example.Resenhou.Catalogo.Repository.AutorRepository;
 import java.util.HashSet;
@@ -109,22 +113,36 @@ public class LivroService {
         return livroRepository.findAll();
     }
 
+    @Cacheable(value = "livroPorId", key="#id")
     public Livro encontrarLivroPorId(Integer id){
         return livroRepository.findById(id).orElseThrow(() -> new ResourceNotFound("Não foi possível encontrar o livro por ID"));
     }
 
+    @Cacheable(value = "livroPorTitulo", key="#titulo.trim().toLowerCase()")
     public List<Livro> encontrarLivroPorTitulo(String titulo){
         return livroRepository.findByTituloContainingIgnoreCase(titulo);
     }
 
+    @Cacheable(value = "livroPorAutor", key="#autor?.id")
     public Livro encontrarLivroPorAutor(Autor autor){
         return livroRepository.findByAutoresContainingIgnoreCase(autor).orElseThrow(() -> new ResourceNotFound("Não foi possível encontrar o livro por Autor"));
     }
 
+    @Cacheable(value = "livroPorEditora", key="#editora?.id")
     public Livro encontrarLivroPorEditora(Editora editora){
         return livroRepository.findByEditoraContainingIgnoreCase(editora).orElseThrow(() -> new ResourceNotFound("Não foi possível encontrar o livro por Editora"));
     }
 
+    @Caching(
+            put={
+                    @CachePut(value = "livroPorId", key="#result.id")
+            },
+            evict={
+                    @CacheEvict(value = "livroPorTitulo",allEntries = true),
+                    @CacheEvict(value = "livroPorAutor", allEntries = true),
+                    @CacheEvict(value = "livroPorEditora", allEntries = true)
+            }
+    )
     public Livro atualizarLivroPorId(Integer id, Livro dadosLivro){
         Livro livroAtualizado = encontrarLivroPorId(id);
         livroAtualizado.setNome(dadosLivro.getNome());
@@ -142,6 +160,14 @@ public class LivroService {
         return salvarLivro(livroAtualizado);
     }
 
+    @Caching(
+            evict = {
+                    @CacheEvict(value = "livroPorId", key="#id"),
+                    @CacheEvict(value = "livroPorTitulo",allEntries = true),
+                    @CacheEvict(value = "livroPorAutor", allEntries = true),
+                    @CacheEvict(value = "livroPorEditora", allEntries = true)
+            }
+    )
     public void deletarLivroPorId(int id){
         encontrarLivroPorId(id);
         livroRepository.deleteById(id);
