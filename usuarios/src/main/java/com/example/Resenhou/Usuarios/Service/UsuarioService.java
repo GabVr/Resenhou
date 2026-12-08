@@ -58,6 +58,15 @@ public class UsuarioService {
                         new UserNotFoundException("Usuário não encontrado"));
     }
 
+    @Caching(
+            put = {
+                    @CachePut(value = "usuarioPorId", key = "#result.id", condition = "#result != null && #result.id != null"),
+                    @CachePut(value = "usuarioPorUsername", key = "#result.username.toLowerCase()", condition = "#result != null && #result.username != null")
+            },
+            evict = {
+                    @CacheEvict(value = "usuarioPorNome", allEntries = true)
+            }
+    )
     public Usuario salvarUsuario(Usuario usuario) {
 
         validarDataCadastro(usuario.getDataCadastro());

@@ -45,6 +45,20 @@ public class LivroService {
         }
     }
 
+    @Caching(
+            put = {
+                    @CachePut(
+                            value = "livroPorId",
+                            key = "#result.id",
+                            condition = "#result != null && #result.id != null"
+                    )
+            },
+            evict = {
+                    @CacheEvict(value = "livroPorTitulo", allEntries = true),
+                    @CacheEvict(value = "livroPorAutor", allEntries = true),
+                    @CacheEvict(value = "livroPorEditora", allEntries = true)
+            }
+    )
     public Livro salvarLivro(Livro livro) {
         validarDataPublicacao(livro.getDataPublicacao());
         if (livro.getEditora() == null ||
@@ -120,7 +134,7 @@ public class LivroService {
 
     @Cacheable(value = "livroPorTitulo", key="#titulo.trim().toLowerCase()")
     public List<Livro> encontrarLivroPorTitulo(String titulo){
-        return livroRepository.findByTituloContainingIgnoreCase(titulo);
+        return livroRepository.findByTituloContainingIgnoreCase(titulo.trim());
     }
 
     @Cacheable(value = "livroPorAutor", key="#autor?.id")

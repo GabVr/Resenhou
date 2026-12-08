@@ -7,6 +7,7 @@ import com.example.Resenhou.Leitura.Model.Avaliacao;
 import com.example.Resenhou.Leitura.Repository.AvaliacaoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,19 @@ public class AvaliacaoService {
         }
     }
 
+    @Caching(
+            put = {
+                    @CachePut(
+                            value = "avaliacaoPorId",
+                            key = "#result.id",
+                            condition = "#result != null && #result.id != null"
+                    )
+            },
+            evict = {
+                    @CacheEvict(value = "avaliacaoPorUsuario", allEntries = true),
+                    @CacheEvict(value = "avaliacaoPorLivro", allEntries = true)
+            }
+    )
     public Avaliacao salvarAvaliacao(Avaliacao avaliacao){
         try {
             validarDataAvaliacao(avaliacao.getData());
@@ -74,7 +88,7 @@ public class AvaliacaoService {
 
     @Caching(
             evict = {
-                    @CacheEvict(value = "avaliacaoPorId", key="#id"),
+                    @CacheEvict(value = "avaliacaoPorId", key="#idAvaliacao"),
                     @CacheEvict(value = "avaliacaoPorUsuario", allEntries=true),
                     @CacheEvict(value = "avaliacaoPorLivro", allEntries=true)
             }

@@ -87,6 +87,22 @@ public class DiarioService {
     }
 
     @Transactional
+    @Caching(
+            put = {
+                    @CachePut(
+                            value = "diarioPorId",
+                            key = "#result.id + '-' + @usuarioAtual.getId()",
+                            condition = "#result != null && #result.id != null"
+                    )
+            },
+            evict = {
+                    @CacheEvict(
+                            value = "diarioPorUsuario",
+                            key = "@usuarioAtual.getId() + '-' + @usuarioAtual.getId()"
+                    ),
+                    @CacheEvict(value = "diarioPorLivro", allEntries = true)
+            }
+    )
     public Diario salvarDiario(Diario diario) {
         diario.setId(null);
         diario.setUsuarioId(usuarioAtual.getId());

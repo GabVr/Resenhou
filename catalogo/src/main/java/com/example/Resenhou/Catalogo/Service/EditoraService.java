@@ -20,6 +20,18 @@ public class EditoraService {
     @Autowired
     private EditoraRepository editoraRepository;
 
+    @Caching(
+            put = {
+                    @CachePut(
+                            value = "editoraPorId",
+                            key = "#result.idEditora",
+                            condition = "#result != null && #result.idEditora != null"
+                    )
+            },
+            evict = {
+                    @CacheEvict(value = "editoraPorNome", allEntries = true)
+            }
+    )
     public Editora salvarEditora(Editora editora){
         return editoraRepository.save(editora);
     }
@@ -35,7 +47,7 @@ public class EditoraService {
 
     @Cacheable(value = "editoraPorNome", key="#nomeEditora.trim().toLowerCase()")
     public List<Editora> encontrarEditoraPorNome(String nomeEditora){
-        return editoraRepository.findByNomeContainingIgnoreCase(nomeEditora);
+        return editoraRepository.findByNomeContainingIgnoreCase(nomeEditora.trim());
     }
 
     @Caching(
