@@ -3,6 +3,7 @@ name: Java CI with Maven (Microsserviços)
 on:
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -11,22 +12,30 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Coloque aqui os nomes exatos das pastas de cada microsserviço
-        service:  [catalogo, leitura, usuarios]
+        service: [catalogo, leitura, usuarios]
 
     steps:
       - uses: actions/checkout@v5
 
       - name: Set up JDK 21
+        id: setup-java # Necessário para ler o cache-hit
         uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'temurin'
           cache: maven
-          cache-dependency-path: ${{ matrix.service }}/pom.xml
+          # Inclui o pom do módulo compartilhado e o do microsserviço na chave do cache
+          cache-dependency-path: |
+            exceptions/pom.xml
+            ${{ matrix.service }}/pom.xml
+
+      - name: Validar status do Cache
+        run: |
+          echo "Serviço: ${{ matrix.service }}"
+          echo "Cache hit exato? ${{ steps.setup-java.outputs.cache-hit }}"
 
       - name: Instalar módulo compartilhado (exceptions)
-        working-directory: ./exceptions # Ajuste se a pasta tiver outro nome
+        working-directory: ./exceptions
         run: mvn -B install -DskipTests
 
       - name: Build ${{ matrix.service }} with Maven
