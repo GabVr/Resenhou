@@ -41,6 +41,21 @@ public class ListaService {
     }
 
     @Transactional
+    @Caching(
+            put = {
+                    @CachePut(
+                            value = "listasPorId",
+                            key = "#result.id + '-' + @usuarioAtual.getId()",
+                            condition = "#result != null && #result.id != null"
+                    )
+            },
+            evict = {
+                    @CacheEvict(value = "visualizarListas", allEntries = true),
+                    @CacheEvict(value = "listasPorUsuario", allEntries = true),
+                    @CacheEvict(value = "listasPorLivro", allEntries = true),
+                    @CacheEvict(value = "listasPorNome", allEntries = true)
+            }
+    )
     public Lista salvarLista(Lista lista) {
         lista.setId(null);
         lista.setUsuarioId(usuarioAtual.getId());
