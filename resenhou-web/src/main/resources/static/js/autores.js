@@ -42,6 +42,31 @@ async function salvarAutor(autor) {
   if (!resposta.ok) {
     throw new Error("Não foi possível salvar: HTTP " + resposta.status);
   }
+  return resposta.json();
+}
+
+async function enviarFotoAutor(id, arquivo) {
+  const csrf = document.querySelector('meta[name="_csrf"]').content;
+  const csrfHeader = document.querySelector(
+    'meta[name="_csrf_header"]'
+  ).content;
+
+  const formulario = new FormData();
+  formulario.append("arquivo", arquivo);
+
+  const resposta = await fetch(`/api/autores/${id}/foto`, {
+    method: "POST",
+    headers: {
+      [csrfHeader]: csrf,
+    },
+    body: formulario,
+  });
+
+  if (!resposta.ok) {
+    throw new Error(
+      "Não foi possível enviar a foto: HTTP " + resposta.status
+    );
+  }
 }
 
 async function excluirAutor(id) {
@@ -86,7 +111,22 @@ function renderizarAutores() {
     '<tr><th>Nome</th><th>Nascimento</th><th>Nacionalidade</th><th class="text-end">Ações</th></tr>';
   tabelaAutores.innerHTML = encontrados.map((autor) => `
     <tr>
-      <td class="crud-primary">${escaparHtml(autor.nome)}</td>
+      <td class="crud-primary">
+        <div class="d-flex align-items-center gap-3">
+          ${autor.fotoId ? `
+            <img
+              src="/api/autores/${Number(autor.id)}/foto"
+              alt="Foto de ${escaparHtml(autor.nome)}"
+              width="48"
+              height="48"
+              class="rounded-circle"
+              style="object-fit: cover;"
+              loading="lazy"
+            >
+          ` : ""}
+          <span>${escaparHtml(autor.nome)}</span>
+        </div>
+      </td>
       <td>${escaparHtml(autor.dataNascimento)}</td>
       <td>${escaparHtml(autor.nacionalidade)}</td>
       <td><div class="crud-actions">
@@ -113,6 +153,21 @@ function abrirCadastroAutor() {
     <div class="col-md-6">
       <label class="form-label" for="autorNacionalidade">Nacionalidade</label>
       <input class="form-control" id="autorNacionalidade" name="nacionalidade" required>
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="autorFoto">Foto do autor</label>
+      <input
+        class="form-control"
+        id="autorFoto"
+        name="foto"
+        type="file"
+        accept="image/jpeg,image/png"
+        aria-describedby="autorFotoAjuda"
+      >
+      <small id="autorFotoAjuda" class="text-muted">
+        Opcional. JPEG ou PNG, até 5 MB.
+        Ao editar, deixe vazio para manter a foto atual.
+      </small>
     </div>
     <div class="col-12">
       <label class="form-label" for="autorBiografia">Biografia</label>
@@ -188,8 +243,23 @@ confirmarExclusao.addEventListener("click", async () => {
 
 formularioAutor.addEventListener("submit", async (evento) => {
   evento.preventDefault();
+
   if (!formularioAutor.reportValidity()) return;
+
   const campos = formularioAutor.elements;
+  const arquivo = campos.foto.files[0];
+
+  erroAutor.classList.add("d-none");
+
+  if (arquivo && (
+    !["image/jpeg", "image/png"].includes(arquivo.type) ||
+    arquivo.size > 5 * 1024 * 1024
+  )) {
+    erroAutor.textContent = "Selecione uma imagem JPEG ou PNG de até 5 MB.";
+    erroAutor.classList.remove("d-none");
+    return;
+  }
+
   const autor = {
     nome: campos.nome.value.trim(),
     dataNascimento: campos.dataNascimento.value,
@@ -197,27 +267,49 @@ formularioAutor.addEventListener("submit", async (evento) => {
     biografia: campos.biografia.value.trim(),
   };
 
-  erroAutor.classList.add("d-none");
   botaoSalvarAutor.disabled = true;
+  let dadosSalvos = false;
+
   try {
-    await salvarAutor(autor);
+    const salvo = await salvarAutor(autor);
+    dadosSalvos = true;
+
+    autorEmEdicao = salvo.id;
+    document.querySelector("#modalTitle").textContent = "Editar autor";
+
+    if (arquivo) {
+      await enviarFotoAutor(salvo.id, arquivo);
+    }
   } catch (erro) {
-    erroAutor.textContent = erro.message;
+    erroAutor.textContent = dadosSalvos
+      ? `Os dados do autor foram salvos, mas a foto não foi enviada. ${erro.message} Tente salvar novamente ou feche o formulário.`
+      : erro.message;
+
     erroAutor.classList.remove("d-none");
+
+    if (dadosSalvos) {
+      try {
+        await buscarAutores();
+      } catch (erroAtualizacao) {
+        contadorAutores.textContent =
+          "Recarregue a página para atualizar a tabela.";
+      }
+    }
+
     return;
   } finally {
     botaoSalvarAutor.disabled = false;
   }
 
   modalAutor.hide();
+
   try {
     await buscarAutores();
   } catch (erro) {
-    contadorAutores.textContent = "Autor salvo, mas não foi possível atualizar a tabela. Recarregue a página.";
-    console.error(erro);
+    contadorAutores.textContent =
+      "Autor salvo. Recarregue a página para atualizar a tabela.";
   }
 });
-
 
 
 // Inicialização

@@ -14,6 +14,12 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.http.CacheControl;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 
 @RestController
 @RequestMapping("/api/autores")
@@ -46,6 +52,73 @@ public class AutorApiController {
         java.time.LocalDate dataNascimento,
         String biografia
     ) {}
+
+    @PostMapping(
+            value = "/{id}/foto",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public String atualizarFoto(
+            HttpSession session,
+            @PathVariable Integer id,
+            @RequestParam("arquivo") MultipartFile arquivo
+    ) {
+        String token = (String) session.getAttribute("accessToken");
+
+        if (token == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Faça login para atualizar a foto"
+            );
+        }
+
+        var formulario = new LinkedMultiValueMap<String, Object>();
+        formulario.add("arquivo", arquivo.getResource());
+
+        return catalogo.post()
+                .uri("/api/autores/{id}/foto", id)
+                .headers(headers -> headers.setBearerAuth(token))
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(formulario)
+                .retrieve()
+                .body(String.class);
+    }
+
+    @GetMapping("/{id}/foto")
+    public ResponseEntity<byte[]> carregarFoto(
+            HttpSession session,
+            @PathVariable Integer id
+    ) {
+        String token = (String) session.getAttribute("accessToken");
+
+        if (token == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Faça login para consultar a foto"
+            );
+        }
+
+        ResponseEntity<byte[]> resposta = catalogo.get()
+                .uri("/api/autores/{id}/foto", id)
+                .headers(headers -> headers.setBearerAuth(token))
+                .retrieve()
+                .toEntity(byte[].class);
+
+        MediaType tipo = resposta.getHeaders().getContentType();
+
+        if (tipo == null ||
+                !(MediaType.IMAGE_JPEG.equals(tipo)
+                        || MediaType.IMAGE_PNG.equals(tipo))) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "O catálogo retornou uma imagem inválida"
+            );
+        }
+
+        return ResponseEntity.ok()
+                .contentType(tipo)
+                .cacheControl(CacheControl.noStore())
+                .body(resposta.getBody());
+    }
 
     @PostMapping
     public String salvarAutor(HttpSession session, @RequestBody AutorRequest autor) {
@@ -104,5 +177,20 @@ public class AutorApiController {
                 .toBodilessEntity();
 
         return ResponseEntity.noContent().build();
+    }
+
+    @ExceptionHandler(RestClientResponseException.class)
+    public ResponseEntity<byte[]> tratarErroCatalogo(
+            RestClientResponseException erro
+    ) {
+        MediaType tipo = erro.getResponseHeaders() == null
+                ? null
+                : erro.getResponseHeaders().getContentType();
+
+        return ResponseEntity.status(erro.getStatusCode())
+                .contentType(tipo == null
+                        ? MediaType.APPLICATION_OCTET_STREAM
+                        : tipo)
+                .body(erro.getResponseBodyAsByteArray());
     }
 }

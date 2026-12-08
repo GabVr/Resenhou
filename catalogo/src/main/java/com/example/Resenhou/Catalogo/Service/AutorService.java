@@ -6,8 +6,9 @@ import com.example.Resenhou.Catalogo.Repository.AutorRepository;
 import com.example.Resenhou.Exception.DataFormatException;
 import com.example.Resenhou.Exception.ResourceNotFound;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.stereotype.Service;
-
+import org.springframework.core.io.Resource;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -17,11 +18,21 @@ public class AutorService {
 
     @Autowired
     private AutorRepository autorRepository;
+    
+    @Autowired    
+    private ImagemService imagemService;
 
     public static void validarDataNascimento(LocalDate dataNascimento) {
         if(dataNascimento.isAfter(LocalDate.now())) {
             throw new DataFormatException("Não pode ser posterior a data de nascimento");
         }
+    }
+
+    public Autor atualizarFoto(Integer id, MultipartFile arquivo) {
+        Autor autor = encontrarAutorPorId(id);
+        String nomeArquivo = imagemService.salvar(arquivo);
+        autor.setFotoId(nomeArquivo);
+        return autorRepository.save(autor);
     }
 
     public Autor salvarAutor(Autor autor) {
@@ -49,8 +60,13 @@ public class AutorService {
         autorAtualizado.setNacionalidade(dadosAutor.getNacionalidade());
         autorAtualizado.setLivros(dadosAutor.getLivros());
         autorAtualizado.setDataNascimento(dadosAutor.getDataNascimento());
-        autorAtualizado.setFotoId(dadosAutor.getFotoId());
         return salvarAutor(autorAtualizado);
+    }
+
+    public Resource carregarFoto(Integer id) {
+        Autor autor = encontrarAutorPorId(id);
+
+        return imagemService.carregar(autor.getFotoId());
     }
 
     public void deletarAutorPorId(int id) {

@@ -80,7 +80,7 @@ public class Livro {
     @JoinColumn(name = "editora_id", nullable = false)
     private Editora editora;
 
-    @Column(name = "foto_id", length = 24)
+    @Column(name = "foto_id", length = 100)
     private String fotoId;
 
     @Column(name = "url_arquivo", nullable = false)
