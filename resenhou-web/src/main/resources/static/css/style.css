@@ -1287,3 +1287,7 @@ body[data-entity="autores"] #editForm .modal-footer {
 #editModal .modal-dialog-scrollable #editForm .modal-footer {
   flex-shrink: 0;
 }
+
+body:not([data-admin="true"]) [data-admin-only] {
+  display: none !important;
+}

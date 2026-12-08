@@ -10,6 +10,7 @@ import com.resend.core.exception.ResendException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.example.Resenhou.Usuarios.Model.UsuarioTipo;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -63,6 +64,8 @@ public class UsuarioService {
     }
 
     public Usuario cadastrarUsuario(Usuario usuario) {
+        usuario.setId(null);
+        usuario.setTipo(UsuarioTipo.USUARIO);
 
         Usuario novoUsuario = salvarUsuario(usuario);
 

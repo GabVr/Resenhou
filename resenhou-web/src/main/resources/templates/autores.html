@@ -31,7 +31,7 @@
         <div><span class="eyebrow">GERENCIAMENTO</span>
             <h1>Autores</h1>
             <p>Gerencie os autores cadastrados.</p></div>
-        <button type="button" class="btn btn-moss" id="newBtn">＋ Cadastrar autor</button>
+        <button type="button" class="btn btn-moss" id="newBtn"  data-admin-only>＋ Cadastrar autor</button>
     </div>
     <div class="crud-panel">
         <div class="crud-toolbar"><label class="crud-search">⌕ <input id="search" type="search"
@@ -88,6 +88,7 @@
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/permissoes.js}"></script>
 <script th:src="@{/js/autores.js}"></script>
 </body>
 </html>

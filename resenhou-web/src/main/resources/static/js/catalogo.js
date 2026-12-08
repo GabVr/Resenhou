@@ -161,7 +161,7 @@ function criarCardLivro(livro) {
         <h3>${escaparHtml(livro.titulo)}</h3>
         <p>${escaparHtml(nomesAutores || "Autor não informado")}</p>
 
-        <div class="d-flex flex-wrap gap-2 mt-3">
+        <div class="d-flex flex-wrap gap-2 mt-3" data-admin-only>
           <button type="button" class="btn btn-outline-moss btn-sm"
                   data-action="editar" data-id="${Number(livro.id)}">
             Editar
@@ -273,7 +273,7 @@ function montarFormulario(livro) {
           class="border rounded p-3"
           style="max-height: 220px; overflow-y: auto;">
         ${generosDisponiveis.map((genero) => `
-          <label class="d-flex align-items-center gap-2 mb-2">
+          <label class="d-flex align-items-center gap-2 mb-2" data-admin-only>
             <input class="form-check-input m-0"
                   type="checkbox" name="generos"
                   value="${Number(genero.id)}">

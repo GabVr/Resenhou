@@ -108,7 +108,7 @@ function renderizarAutores() {
   );
 
   document.querySelector("#tableHead").innerHTML =
-    '<tr><th>Nome</th><th>Nascimento</th><th>Nacionalidade</th><th class="text-end">Ações</th></tr>';
+    '<tr><th>Nome</th><th>Nascimento</th><th>Nacionalidade</th><th class="text-end" data-admin-only>Ações</th></tr>';
   tabelaAutores.innerHTML = encontrados.map((autor) => `
     <tr>
       <td class="crud-primary">
@@ -129,7 +129,7 @@ function renderizarAutores() {
       </td>
       <td>${escaparHtml(autor.dataNascimento)}</td>
       <td>${escaparHtml(autor.nacionalidade)}</td>
-      <td><div class="crud-actions">
+      <td data-admin-only><div class="crud-actions">
       <button class="crud-action" data-action="editar" data-id="${autor.id}">Editar</button>
       <button class="crud-action delete" data-action="excluir" data-id="${autor.id}">Excluir</button>
       </div></td>

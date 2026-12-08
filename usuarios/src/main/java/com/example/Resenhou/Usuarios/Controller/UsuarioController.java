@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
+import com.example.Resenhou.Usuarios.Model.UsuarioTipo;
 
 import java.util.List;
 
@@ -59,7 +60,8 @@ public class UsuarioController {
     public record PerfilResponse(
         String nome,
         String username,
-        String biografia
+        String biografia,
+        UsuarioTipo tipo
     ) {}
 
     @GetMapping("/me")
@@ -70,7 +72,8 @@ public class UsuarioController {
     return new PerfilResponse(
             usuario.getNome(),
             usuario.getUsername(),
-            usuario.getBiografia()
+            usuario.getBiografia(),
+            usuario.getTipo()
     );
     }
 
@@ -241,7 +244,8 @@ public class UsuarioController {
         return new PerfilResponse(
                 usuario.getNome(),
                 usuario.getUsername(),
-                usuario.getBiografia()
+                usuario.getBiografia(),
+                usuario.getTipo()
         );
         }
 

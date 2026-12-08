@@ -19,10 +19,14 @@ public class UserAuthenticated implements UserDetails {
     public Integer getId() {
         return usuario.getId();
     }
-
+    
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of( () -> "ADMINISTRADOR");
+        if (usuario.getTipo() == null) {
+            return List.of();
+        }
+
+        return List.of(() -> usuario.getTipo().name());
     }
 
     @Override
