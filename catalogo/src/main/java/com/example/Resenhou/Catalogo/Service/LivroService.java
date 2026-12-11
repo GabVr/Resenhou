@@ -15,6 +15,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.core.io.Resource;
+import org.springframework.web.multipart.MultipartFile;
 
 
 @Service
@@ -31,6 +33,9 @@ public class LivroService {
 
     @Autowired
     private GeneroRepository generoRepository;
+
+    @Autowired
+    private ImagemService imagemService;
 
     public static void validarDataPublicacao(LocalDate dataPublicacao) {
         if (dataPublicacao == null || dataPublicacao.isAfter(LocalDate.now())) {
@@ -105,6 +110,21 @@ public class LivroService {
         return livroRepository.save(livro);
     }
 
+    public Livro atualizarFoto(Integer id, MultipartFile arquivo) {
+        Livro livro = encontrarLivroPorId(id);
+
+        String nomeArquivo = imagemService.salvar(arquivo);
+        livro.setFotoId(nomeArquivo);
+
+        return livroRepository.save(livro);
+    }
+
+    public Resource carregarFoto(Integer id) {
+        Livro livro = encontrarLivroPorId(id);
+
+        return imagemService.carregar(livro.getFotoId());
+    }
+
     public List<Livro> encontrarTodosLivros(){
         return livroRepository.findAll();
     }
@@ -137,8 +157,6 @@ public class LivroService {
         livroAtualizado.setDataPublicacao(dadosLivro.getDataPublicacao());
         livroAtualizado.setAutores(dadosLivro.getAutores());
         livroAtualizado.setEditora(dadosLivro.getEditora());
-        livroAtualizado.setUrlArquivo(dadosLivro.getUrlArquivo());
-        livroAtualizado.setFotoId(dadosLivro.getFotoId());
         return salvarLivro(livroAtualizado);
     }
 

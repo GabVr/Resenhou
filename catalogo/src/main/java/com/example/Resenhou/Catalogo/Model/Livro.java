@@ -83,7 +83,6 @@ public class Livro {
     @Column(name = "foto_id", length = 100)
     private String fotoId;
 
-    @Column(name = "url_arquivo", nullable = false)
-    @NotBlank(message = "Você deve colocar o arquivo do livro aqui")
+    @Column(name = "url_arquivo", nullable = true)
     private String urlArquivo;
 }

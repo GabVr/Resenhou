@@ -82,13 +82,26 @@ async function salvarLivro(livro) {
     ? `/api/livros/${livroEmEdicao}`
     : "/api/livros";
 
-  await requisicao(url, {
+  const resposta = await requisicao(url, {
     method: editando ? "PUT" : "POST",
     headers: {
       "Content-Type": "application/json",
       ...cabecalhosCsrf(),
     },
     body: JSON.stringify(livro),
+  });
+
+  return resposta.json();
+}
+
+async function enviarCapaLivro(id, arquivo) {
+  const formulario = new FormData();
+  formulario.append("arquivo", arquivo);
+
+  await requisicao(`/api/livros/${id}/foto`, {
+    method: "POST",
+    headers: cabecalhosCsrf(),
+    body: formulario,
   });
 }
 
@@ -148,7 +161,15 @@ function criarCardLivro(livro) {
   return `
     <div class="col">
       <article class="book-card" data-book-id="${Number(livro.id)}">
-        <div class="cover-wrap">
+       <div class="cover-wrap">
+        ${livro.fotoId ? `
+          <img
+            class="livro-capa"
+            src="/api/livros/${Number(livro.id)}/foto"
+            alt="Capa de ${escaparHtml(livro.titulo)}"
+            loading="lazy"
+          >
+        ` : `
           <div class="cover cover-terra">
             <span class="cover-kicker">
               ${escaparHtml(livro.editora?.nome || "")}
@@ -156,7 +177,8 @@ function criarCardLivro(livro) {
             <strong>${escaparHtml(livro.titulo)}</strong>
             <small>${escaparHtml(nomesAutores)}</small>
           </div>
-        </div>
+        `}
+      </div>
 
         <h3>${escaparHtml(livro.titulo)}</h3>
         <p>${escaparHtml(nomesAutores || "Autor não informado")}</p>
@@ -282,8 +304,22 @@ function montarFormulario(livro) {
         `).join("")}
       </div>
     </div>
-
     <div class="col-12">
+      <label class="form-label" for="livroCapa">Capa do livro</label>
+      <input
+        class="form-control"
+        id="livroCapa"
+        name="capa"
+        type="file"
+        accept="image/jpeg,image/png"
+        aria-describedby="livroCapaAjuda"
+      >
+      <small id="livroCapaAjuda" class="text-muted">
+        Opcional. JPEG ou PNG de até 5 MB.
+        Deixe vazio para manter a capa atual.
+      </small>
+    </div>
+        <div class="col-12">
       <label class="form-label" for="livroSinopse">Sinopse</label>
       <textarea class="form-control" id="livroSinopse"
                 name="sinopse" rows="4" required></textarea>
@@ -391,10 +427,23 @@ areaResultados.addEventListener("click", (evento) => {
 
 formularioLivro.addEventListener("submit", async (evento) => {
   evento.preventDefault();
+
   if (!formularioLivro.reportValidity()) return;
 
   const campos = formularioLivro.elements;
+  const arquivo = campos.capa.files[0];
 
+  erroLivro.classList.add("d-none");
+
+  if (arquivo && (
+    !["image/jpeg", "image/png"].includes(arquivo.type) ||
+    arquivo.size > 5 * 1024 * 1024
+  )) {
+    erroLivro.textContent =
+      "Selecione uma imagem JPEG ou PNG de até 5 MB.";
+    erroLivro.classList.remove("d-none");
+    return;
+  }
 
   const livro = {
     nome: campos.nome.value.trim(),
@@ -415,14 +464,36 @@ formularioLivro.addEventListener("submit", async (evento) => {
     })),
   };
 
-  erroLivro.classList.add("d-none");
   botaoSalvar.disabled = true;
+  let dadosSalvos = false;
 
   try {
-    await salvarLivro(livro);
+    const salvo = await salvarLivro(livro);
+    dadosSalvos = true;
+
+    // Uma nova tentativa atualiza o mesmo livro se o upload falhar.
+    livroEmEdicao = salvo.id;
+    document.querySelector("#modalTitle").textContent = "Editar livro";
+
+    if (arquivo) {
+      await enviarCapaLivro(salvo.id, arquivo);
+    }
   } catch (erro) {
-    erroLivro.textContent = erro.message;
+    erroLivro.textContent = dadosSalvos
+      ? `Os dados do livro foram salvos, mas a capa não foi enviada. ${erro.message} Tente salvar novamente ou feche o formulário.`
+      : erro.message;
+
     erroLivro.classList.remove("d-none");
+
+    if (dadosSalvos) {
+      try {
+        await buscarLivros();
+      } catch (erroAtualizacao) {
+        contador.textContent =
+          "Recarregue a página para atualizar o catálogo.";
+      }
+    }
+
     return;
   } finally {
     botaoSalvar.disabled = false;
@@ -435,7 +506,6 @@ formularioLivro.addEventListener("submit", async (evento) => {
   } catch (erro) {
     contador.textContent =
       "Livro salvo. Recarregue a página para atualizar o catálogo.";
-    console.error(erro);
   }
 });
 
