@@ -17,7 +17,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
 import com.example.Resenhou.Usuarios.Model.UsuarioTipo;
-
+import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 @RestController
@@ -293,5 +296,36 @@ public class UsuarioController {
     public ResponseEntity<Void> deletarUsuario(@Parameter(description = "o id que vai ser usado na busca para o delete")@PathVariable Integer id){
         usuarioService.deletarUsuarioPorId(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping(
+        value = "/me/foto",
+        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ResponseEntity<Void> atualizarMinhaFoto(
+        java.security.Principal principal,
+        @RequestParam("arquivo") MultipartFile arquivo
+    ) {
+        usuarioService.atualizarFoto(principal.getName(), arquivo);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/me/foto")
+    public ResponseEntity<Resource> carregarMinhaFoto(
+        java.security.Principal principal
+    ) {
+        Resource foto = usuarioService.carregarFoto(principal.getName());
+
+        String nome = foto.getFilename();
+
+        MediaType tipo = nome != null && nome.endsWith(".png")
+            ? MediaType.IMAGE_PNG
+            : MediaType.IMAGE_JPEG;
+
+        return ResponseEntity.ok()
+            .contentType(tipo)
+            .cacheControl(CacheControl.noStore())
+            .body(foto);
     }
 }

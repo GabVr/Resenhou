@@ -107,6 +107,51 @@ function cabecalhosPerfil() {
 }
 
 // Renderização
+async function enviarFotoPerfil(arquivo) {
+  const formulario = new FormData();
+  formulario.append("arquivo", arquivo);
+
+  const headers = cabecalhosPerfil();
+  delete headers["Content-Type"];
+
+  const resposta = await fetch("/api/perfil/foto", {
+    method: "POST",
+    headers,
+    body: formulario,
+  });
+
+  if (resposta.redirected || resposta.status === 401) {
+    throw new Error("Sua sessão expirou. Faça login novamente.");
+  }
+
+  if (!resposta.ok) {
+    throw new Error(
+      "Não foi possível enviar a foto: HTTP " + resposta.status
+    );
+  }
+}
+
+function mostrarFotoPerfil() {
+  const endereco = `/api/perfil/foto?v=${Date.now()}`;
+
+  ["avatarPerfil", "avatarMenu"].forEach((id) => {
+    const avatar = document.getElementById(id);
+    const imagem = new Image();
+
+    imagem.alt = "Minha foto de perfil";
+
+    imagem.onload = () => {
+      avatar.replaceChildren(imagem);
+    };
+
+    // Sem foto ou em caso de falha, mantém as iniciais.
+    imagem.onerror = () => {};
+
+    imagem.src = endereco;
+  });
+}
+
+
 function mostrarPerfil() {
   nomePerfil.textContent = perfil.nome;
   usernamePerfil.textContent = "@" + perfil.username;
@@ -122,11 +167,14 @@ function mostrarPerfil() {
   document.querySelector("#avatarPerfil").textContent = iniciais;
   document.querySelector("#avatarMenu").textContent = iniciais;
 
+  mostrarFotoPerfil();
+
   editarPerfil.disabled = false;
 }
 
 // Eventos
 editarPerfil.addEventListener("click", () => {
+  formularioPerfil.elements.foto.value = "";
   if (!perfil) return;
 
   formularioPerfil.elements.nome.value = perfil.nome;
@@ -142,8 +190,12 @@ formularioPerfil.addEventListener("submit", async (evento) => {
 
   if (!formularioPerfil.reportValidity()) return;
 
-  const nome = formularioPerfil.elements.nome.value.trim();
-  const biografia = formularioPerfil.elements.biografia.value.trim();
+  const campos = formularioPerfil.elements;
+  const nome = campos.nome.value.trim();
+  const biografia = campos.biografia.value.trim();
+  const arquivo = campos.foto.files[0];
+
+  erroPerfil.classList.add("d-none");
 
   if (!nome) {
     erroPerfil.textContent = "Informe seu nome.";
@@ -151,8 +203,18 @@ formularioPerfil.addEventListener("submit", async (evento) => {
     return;
   }
 
+  if (arquivo && (
+    !["image/jpeg", "image/png"].includes(arquivo.type) ||
+    arquivo.size > 5 * 1024 * 1024
+  )) {
+    erroPerfil.textContent =
+      "Selecione uma imagem JPEG ou PNG de até 5 MB.";
+    erroPerfil.classList.remove("d-none");
+    return;
+  }
+
   salvarPerfil.disabled = true;
-  erroPerfil.classList.add("d-none");
+  let dadosSalvos = false;
 
   try {
     perfil = await requisicaoPerfil({
@@ -164,11 +226,24 @@ formularioPerfil.addEventListener("submit", async (evento) => {
       }),
     });
 
+    dadosSalvos = true;
+
+    if (arquivo) {
+      await enviarFotoPerfil(arquivo);
+    }
+
     mostrarPerfil();
     modalPerfil.hide();
     mensagemPerfil.textContent = "Perfil atualizado com sucesso.";
   } catch (erro) {
-    erroPerfil.textContent = erro.message;
+    if (dadosSalvos) {
+      mostrarPerfil();
+    }
+
+    erroPerfil.textContent = dadosSalvos
+      ? `Nome e biografia foram salvos, mas a foto não foi enviada. ${erro.message} Tente salvar novamente.`
+      : erro.message;
+
     erroPerfil.classList.remove("d-none");
   } finally {
     salvarPerfil.disabled = false;

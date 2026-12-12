@@ -63,7 +63,7 @@ public class Usuario {
     @Schema(description = "É o tipo do usuário do sistema", example="Administrador", requiredMode = Schema.RequiredMode.REQUIRED)
     private UsuarioTipo tipo = UsuarioTipo.USUARIO;
 
-    @Column(name = "foto_id", length = 24)
+    @Column(name = "foto_id", length = 100)
     private String fotoId;
 
 }
