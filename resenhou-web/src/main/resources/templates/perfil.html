@@ -120,6 +120,19 @@
 
       <div class="modal-body">
         <form id="perfilForm">
+          <label class="form-label" for="perfilFoto">Foto de perfil</label>
+          <input
+            class="form-control"
+            id="perfilFoto"
+            name="foto"
+            type="file"
+            accept="image/jpeg,image/png"
+            aria-describedby="perfilFotoAjuda"
+          >
+          <small id="perfilFotoAjuda" class="text-muted d-block mb-3">
+            Opcional. JPEG ou PNG de até 5 MB.
+            Deixe vazio para manter a foto atual.
+          </small>
           <label class="form-label" for="perfilNome">Nome</label>
           <input class="form-control mb-3"
                  id="perfilNome" name="nome"

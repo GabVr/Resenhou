@@ -48,6 +48,6 @@ public class Autor {
    @JsonIgnore
    private Set<Livro> livros = new HashSet<>();
 
-   @Column(name = "foto_id", length = 24)
+   @Column(name = "foto_id", length = 100)
    private String fotoId;
 }

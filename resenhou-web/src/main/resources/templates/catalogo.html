@@ -36,8 +36,8 @@
         <p>Encontre a sua próxima leitura entre histórias de todos os lugares.</p>
       </div>
 
-      <button type="button" class="btn btn-moss" id="newBtn">
-        + Sugerir livro
+      <button type="button" class="btn btn-moss" id="newBtn"  data-admin-only>
+        + Cadastrar livro
       </button>
     </div>
 
@@ -107,6 +107,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 <script th:src="@{/js/dados.js}"></script>
 <script th:src="@{/js/comum.js}"></script>
+<script th:src="@{/js/permissoes.js}"></script>
 <script th:src="@{/js/catalogo.js}"></script>
 </body>
 </html>

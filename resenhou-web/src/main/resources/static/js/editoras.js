@@ -83,13 +83,13 @@ function renderizarEditoras() {
   );
 
   document.querySelector("#tableHead").innerHTML =
-    '<tr><th>Nome</th><th>Pais</th><th>Site</th><th class="text-end">Ações</th></tr>';
+    '<tr><th>Nome</th><th>Pais</th><th>Site</th><th class="text-end" data-admin-only>Ações</th></tr>';
   tabelaEditoras.innerHTML = encontrados.map((editora) => `
     <tr>
       <td class="crud-primary">${escaparHtml(editora.nome)}</td>
       <td>${escaparHtml(editora.pais)}</td>
       <td>${escaparHtml(editora.site)}</td>
-      <td><div class="crud-actions">
+      <td data-admin-only><div class="crud-actions">
       <button class="crud-action" data-action="editar" data-id="${editora.id}">Editar</button>
       <button class="crud-action delete" data-action="excluir" data-id="${editora.id}">Excluir</button>
       </div></td>

@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.CacheControl;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/perfil")
@@ -66,6 +69,57 @@ public class PerfilApiController {
                 .retrieve()
                 .body(String.class);
     }
+
+    @PostMapping(
+        value = "/foto",
+        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ResponseEntity<Void> atualizarFoto(
+        HttpSession session,
+        @RequestParam("arquivo") MultipartFile arquivo
+    ) {
+        String token = obterToken(session);
+
+        var formulario = new LinkedMultiValueMap<String, Object>();
+        formulario.add("arquivo", arquivo.getResource());
+
+        usuarios.post()
+            .uri("/api/usuarios/me/foto")
+            .headers(headers -> headers.setBearerAuth(token))
+            .contentType(MediaType.MULTIPART_FORM_DATA)
+            .body(formulario)
+            .retrieve()
+            .toBodilessEntity();
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/foto")
+    public ResponseEntity<byte[]> carregarFoto(HttpSession session) {
+        String token = obterToken(session);
+
+        ResponseEntity<byte[]> resposta = usuarios.get()
+            .uri("/api/usuarios/me/foto")
+            .headers(headers -> headers.setBearerAuth(token))
+            .retrieve()
+            .toEntity(byte[].class);
+
+        MediaType tipo = resposta.getHeaders().getContentType();
+
+        if (tipo == null ||
+                !(MediaType.IMAGE_JPEG.equals(tipo)
+                        || MediaType.IMAGE_PNG.equals(tipo))) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_GATEWAY,
+                        "O serviço de usuários retornou uma imagem inválida"
+                );
+        }
+
+        return ResponseEntity.ok()
+                .contentType(tipo)
+                .cacheControl(CacheControl.noStore())
+                .body(resposta.getBody());
+        }
 
     @ExceptionHandler(RestClientResponseException.class)
     public ResponseEntity<byte[]> tratarErro(

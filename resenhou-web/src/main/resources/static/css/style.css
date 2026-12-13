@@ -1287,3 +1287,31 @@ body[data-entity="autores"] #editForm .modal-footer {
 #editModal .modal-dialog-scrollable #editForm .modal-footer {
   flex-shrink: 0;
 }
+
+body:not([data-admin="true"]) [data-admin-only] {
+  display: none !important;
+}
+.livro-capa {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: contain;
+  background: var(--white);
+  border-radius: 4px 9px 9px 4px;
+  box-shadow: 0 9px 22px rgba(42, 38, 31, .2);
+}
+
+#avatarPerfil,
+#avatarMenu {
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+#avatarPerfil img,
+#avatarMenu img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}

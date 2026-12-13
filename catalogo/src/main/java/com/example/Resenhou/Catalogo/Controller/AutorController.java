@@ -14,7 +14,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
 import java.util.List;
 
 @RestController
@@ -54,6 +57,21 @@ public class AutorController {
         return autorService.encontrarTodosAutores();
     }
 
+    @GetMapping("/{id}/foto")
+    public ResponseEntity<Resource> carregarFoto(@PathVariable Integer id) {
+        Resource foto = autorService.carregarFoto(id);
+
+        String nome = foto.getFilename();
+
+        MediaType tipo = nome != null && nome.endsWith(".png")
+                ? MediaType.IMAGE_PNG
+                : MediaType.IMAGE_JPEG;
+
+        return ResponseEntity.ok()
+                .contentType(tipo)
+                .cacheControl(CacheControl.noStore())
+                .body(foto);
+        }
 
     @GetMapping("/{id}")
     @Operation(
@@ -153,6 +171,19 @@ public class AutorController {
         Autor novoAutor = autorService.salvarAutor(autor);
         return ResponseEntity.status(HttpStatus.CREATED).body(novoAutor);
     }
+
+    @PostMapping(
+        value = "/{id}/foto",
+        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+        )
+        public ResponseEntity<Autor> atualizarFoto(
+                @PathVariable Integer id,
+                @RequestParam("arquivo") MultipartFile arquivo
+        ) {
+        Autor autor = autorService.atualizarFoto(id, arquivo);
+
+        return ResponseEntity.ok(autor);
+        }
 
 
     @PutMapping("/{id}")

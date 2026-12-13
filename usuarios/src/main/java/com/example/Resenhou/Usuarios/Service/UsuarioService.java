@@ -10,13 +10,15 @@ import com.resend.core.exception.ResendException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.example.Resenhou.Usuarios.Model.UsuarioTipo;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
+import org.springframework.core.io.Resource;
+import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -36,6 +38,32 @@ public class UsuarioService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private ImagemService imagemService;
+    
+    @Caching(evict = {
+            @CacheEvict(
+                    value = "usuarioPorUsername",
+                    key = "#username.toLowerCase()"
+            ),
+            @CacheEvict(value = "usuarioPorId", allEntries = true),
+            @CacheEvict(value = "usuarioPorNome", allEntries = true)
+    })
+    public void atualizarFoto(String username, MultipartFile arquivo) {
+        Usuario usuario = encontrarPorUsername(username);
+
+        String nomeArquivo = imagemService.salvar(arquivo);
+        usuario.setFotoId(nomeArquivo);
+
+        usuarioRepository.save(usuario);
+    }
+
+    public Resource carregarFoto(String username) {
+        Usuario usuario = encontrarPorUsername(username);
+
+        return imagemService.carregar(usuario.getFotoId());
+    }
 
     public static void validarDataCadastro(LocalDate dataCadastro) {
         if(dataCadastro.isAfter(LocalDate.now())){
@@ -77,6 +105,8 @@ public class UsuarioService {
     }
 
     public Usuario cadastrarUsuario(Usuario usuario) {
+        usuario.setId(null);
+        usuario.setTipo(UsuarioTipo.USUARIO);
 
         Usuario novoUsuario = salvarUsuario(usuario);
 
