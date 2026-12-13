@@ -6,6 +6,10 @@ import com.example.Resenhou.Exception.UserNotFoundException;
 import com.example.Resenhou.Leitura.Model.Avaliacao;
 import com.example.Resenhou.Leitura.Repository.AvaliacaoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -24,6 +28,19 @@ public class AvaliacaoService {
         }
     }
 
+    @Caching(
+            put = {
+                    @CachePut(
+                            value = "avaliacaoPorId",
+                            key = "#result.id",
+                            condition = "#result != null && #result.id != null"
+                    )
+            },
+            evict = {
+                    @CacheEvict(value = "avaliacaoPorUsuario", allEntries = true),
+                    @CacheEvict(value = "avaliacaoPorLivro", allEntries = true)
+            }
+    )
     public Avaliacao salvarAvaliacao(Avaliacao avaliacao){
         try {
             validarDataAvaliacao(avaliacao.getData());
@@ -37,18 +54,28 @@ public class AvaliacaoService {
         return avaliacaoRepository.findAll();
     }
 
+    @Cacheable(value = "avaliacaoPorUsuario", key="#usuarioId")
     public Avaliacao encontrarAvalicaoPorUsuario(Integer  usuarioId){
         return avaliacaoRepository.findByUsuarioId(usuarioId).orElseThrow(()-> new UserNotFoundException("Não foi possível encontrar o usuário por ID"));
     }
 
+    @Cacheable(value = "avaliacaoPorId", key="#id")
     public Avaliacao encontrarAvaliacaoPorId(Integer id){
         return avaliacaoRepository.findById(id).orElseThrow( () -> new ResourceNotFound("Não foi possível encontrar a avaliação por meio do ID"));
     }
 
+    @Cacheable(value = "avaliacaoPorLivro", key="#livroId")
     public Avaliacao encontrarAvaliacaoPorLivro(Integer livroId) {
         return avaliacaoRepository.findByLivroId(livroId).orElseThrow( () -> new ResourceNotFound("Não foi possível encontrar o livro por meio do ID"));
     }
 
+    @Caching(
+            evict = {
+                    @CacheEvict(value = "avaliacaoPorId", key="#result.id"),
+                    @CacheEvict(value = "avaliacaoPorUsuario", allEntries=true),
+                    @CacheEvict(value = "avaliacaoPorLivro", allEntries=true)
+            }
+    )
     public Avaliacao atualizarAvaliacaoPorId(Integer idAvaliacao, Avaliacao DadosAvalicao){
         Avaliacao avaliacaoAtualizada = encontrarAvaliacaoPorId(idAvaliacao);
         avaliacaoAtualizada.setData(DadosAvalicao.getData());
@@ -59,6 +86,13 @@ public class AvaliacaoService {
         return salvarAvaliacao(avaliacaoAtualizada);
     }
 
+    @Caching(
+            evict = {
+                    @CacheEvict(value = "avaliacaoPorId", key="#idAvaliacao"),
+                    @CacheEvict(value = "avaliacaoPorUsuario", allEntries=true),
+                    @CacheEvict(value = "avaliacaoPorLivro", allEntries=true)
+            }
+    )
     public void deletarAvaliacaoPorId(int idAvaliacao){
         encontrarAvaliacaoPorId(idAvaliacao);
         avaliacaoRepository.deleteById(idAvaliacao);

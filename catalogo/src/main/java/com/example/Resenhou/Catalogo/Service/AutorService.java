@@ -7,6 +7,10 @@ import com.example.Resenhou.Exception.DataFormatException;
 import com.example.Resenhou.Exception.ResourceNotFound;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.core.io.Resource;
 import java.time.LocalDate;
@@ -28,6 +32,11 @@ public class AutorService {
         }
     }
 
+    @Caching(evict = {
+            @CacheEvict(value = "autorPorId", key = "#id"),
+            @CacheEvict(value = "autorPorNome", allEntries = true)
+    })
+    
     public Autor atualizarFoto(Integer id, MultipartFile arquivo) {
         Autor autor = encontrarAutorPorId(id);
         String nomeArquivo = imagemService.salvar(arquivo);
@@ -35,6 +44,18 @@ public class AutorService {
         return autorRepository.save(autor);
     }
 
+    @Caching(
+            put = {
+                    @CachePut(
+                            value = "autorPorId",
+                            key = "#result.id",
+                            condition = "#result != null && #result.id != null"
+                    )
+            },
+            evict = {
+                    @CacheEvict(value = "autorPorNome", allEntries = true)
+            }
+    )
     public Autor salvarAutor(Autor autor) {
         validarDataNascimento(autor.getDataNascimento());
         return autorRepository.save(autor);
@@ -44,14 +65,22 @@ public class AutorService {
         return autorRepository.findAll();
     }
 
+    @Cacheable(value = "autorPorId", key="#id")
     public Autor encontrarAutorPorId(Integer id) {
         return autorRepository.findById(id).orElseThrow(() -> new ResourceNotFound("Não foi possível encontrar autor por ID"));
     }
 
+    @Cacheable(value = "autorPorNome", key="#nomeAutor.trim().toLowerCase()")
     public List<Autor> encontrarAutorPorNome(String nomeAutor) {
-        return autorRepository.findByNomeContainingIgnoreCase(nomeAutor);
+        return autorRepository.findByNomeContainingIgnoreCase(nomeAutor.trim());
     }
 
+   @Caching(
+           put={
+                   @CachePut(value = "autorPorId", key="#result.id")
+           },
+           evict = {@CacheEvict(value = "autorPorNome", allEntries = true)}
+   )
     public Autor atualizarAutorPorId(Integer id, Autor dadosAutor) {
         Autor autorAtualizado = encontrarAutorPorId(id);
 
@@ -69,6 +98,12 @@ public class AutorService {
         return imagemService.carregar(autor.getFotoId());
     }
 
+    @Caching(
+            evict = {
+                    @CacheEvict(value = "autorPorId", key="#id"),
+                    @CacheEvict(value = "autorPorNome", allEntries = true)
+            }
+    )
     public void deletarAutorPorId(int id) {
         encontrarAutorPorId(id);
         autorRepository.deleteById(id);
