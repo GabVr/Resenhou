@@ -41,7 +41,15 @@ public class UsuarioService {
 
     @Autowired
     private ImagemService imagemService;
-
+    
+    @Caching(evict = {
+            @CacheEvict(
+                    value = "usuarioPorUsername",
+                    key = "#username.toLowerCase()"
+            ),
+            @CacheEvict(value = "usuarioPorId", allEntries = true),
+            @CacheEvict(value = "usuarioPorNome", allEntries = true)
+    })
     public void atualizarFoto(String username, MultipartFile arquivo) {
         Usuario usuario = encontrarPorUsername(username);
 

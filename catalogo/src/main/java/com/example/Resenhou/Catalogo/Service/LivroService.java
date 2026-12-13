@@ -127,7 +127,12 @@ public class LivroService {
         livro.setGeneros(generosEncontrados);
         return livroRepository.save(livro);
     }
-
+    @Caching(evict = {
+            @CacheEvict(value = "livroPorId", key = "#id"),
+            @CacheEvict(value = "livroPorTitulo", allEntries = true),
+            @CacheEvict(value = "livroPorAutor", allEntries = true),
+            @CacheEvict(value = "livroPorEditora", allEntries = true)
+    })
     public Livro atualizarFoto(Integer id, MultipartFile arquivo) {
         Livro livro = encontrarLivroPorId(id);
 
