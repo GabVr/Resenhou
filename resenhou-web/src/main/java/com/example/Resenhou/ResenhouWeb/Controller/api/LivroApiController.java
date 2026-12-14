@@ -178,6 +178,39 @@ public class LivroApiController {
                                 .body(resposta.getBody());
         }
 
+
+        @GetMapping("/externo/openlibrary/titulo")
+        public String buscarOpenLibraryPorTitulo(
+                HttpSession session,
+                @RequestParam String titulo) {
+
+                String token = obterToken(session);
+
+                return catalogo.get()
+                        .uri(uriBuilder -> uriBuilder
+                                .path("/api/livros/externo/openlibrary/titulo")
+                                .queryParam("titulo", titulo)
+                                .build())
+                        .headers(headers -> headers.setBearerAuth(token))
+                        .retrieve()
+                        .body(String.class);
+        }
+
+        @GetMapping("/externo/openlibrary/isbn/{isbn}")
+        public String buscarOpenLibraryPorIsbn(
+                HttpSession session,
+                @PathVariable String isbn) {
+
+                String token = obterToken(session);
+
+                return catalogo.get()
+                        .uri("/api/livros/externo/openlibrary/isbn/{isbn}", isbn)
+                        .headers(headers -> headers.setBearerAuth(token))
+                        .retrieve()
+                        .body(String.class);
+        }
+
+
         @ExceptionHandler(RestClientResponseException.class)
         public ResponseEntity<byte[]> tratarErroCatalogo(
                         RestClientResponseException erro) {
