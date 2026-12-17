@@ -48,7 +48,7 @@ public class Usuario {
     @Schema(description = "Data do cadastro do usuário", example = "21-10-2026", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDate dataCadastro;
 
-    @Column(name="biografia", nullable=true)
+    @Column(name="biografia")
     @Schema(description = "É a biografia do usuário", requiredMode = Schema.RequiredMode.REQUIRED)
     private String biografia;
 

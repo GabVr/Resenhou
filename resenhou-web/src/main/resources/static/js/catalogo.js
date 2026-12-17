@@ -252,20 +252,12 @@ function montarFormulario(livro) {
       <div id="resultadosOpenLibrary" class="mt-3"></div>
     </div>
 
-    <div class="col-md-6">
-      <label class="form-label" for="livroNome">Nome</label>
-      <input class="form-control" id="livroNome" name="nome" required>
-    </div>
+
     <div class="col-md-6">
       <label class="form-label" for="livroTitulo">Título</label>
       <input class="form-control" id="livroTitulo" name="titulo" required>
     </div>
 
-    <div class="col-md-6">
-      <label class="form-label" for="livroOriginal">Título original</label>
-      <input class="form-control" id="livroOriginal"
-             name="tituloOriginal" required>
-    </div>
 
     <div class="col-md-6">
       <label class="form-label" for="livroIsbn">ISBN</label>
@@ -281,7 +273,7 @@ function montarFormulario(livro) {
     <div class="col-md-6">
       <label class="form-label" for="livroPaginas">Número de páginas</label>
       <input class="form-control" id="livroPaginas"
-             name="numeroPaginas" type="number" min="1" step="1" required>
+             name="numeroPaginas" type="number" min="1" step="1" required >
     </div>
 
     <div class="col-12">
@@ -347,17 +339,15 @@ function montarFormulario(livro) {
         <div class="col-12">
       <label class="form-label" for="livroSinopse">Sinopse</label>
       <textarea class="form-control" id="livroSinopse"
-                name="sinopse" rows="4" required></textarea>
+                name="sinopse" rows="4"></textarea>
     </div>
   `;
 
   const campos = formularioLivro.elements;
 
   if (livro) {
-    
-    campos.nome.value = livro.nome || "";
+
     campos.titulo.value = livro.titulo || "";
-    campos.tituloOriginal.value = livro.tituloOriginal || "";
     campos.isbn.value = livro.isbn || "";
     campos.dataPublicacao.value = livro.dataPublicacao || "";
     campos.numeroPaginas.value = livro.numeroPaginas || "";
@@ -471,9 +461,7 @@ formularioLivro.addEventListener("submit", async (evento) => {
   }
 
   const livro = {
-    nome: campos.nome.value.trim(),
     titulo: campos.titulo.value.trim(),
-    tituloOriginal: campos.tituloOriginal.value.trim(),
     isbn: campos.isbn.value.trim(),
     dataPublicacao: campos.dataPublicacao.value,
     numeroPaginas: Number(campos.numeroPaginas.value),
@@ -676,14 +664,9 @@ function preencherDadosOpenLibrary(livro) {
 
   const titulo = livro.title || "";
 
-  // Nome
-  campos.nome.value = titulo;
-
   // Título
   campos.titulo.value = titulo;
 
-  // Título original
-  campos.tituloOriginal.value = titulo;
 
   // ISBN
   campos.isbn.value = livro.isbn?.[0] || "";
