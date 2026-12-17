@@ -39,8 +39,7 @@ public class Autor {
    @Schema(description = "nacionalidade do autor", example = "brasileiro", requiredMode = Schema.RequiredMode.REQUIRED)
    private String nacionalidade;
 
-   @Column(name="biografia",nullable=false,  columnDefinition = "TEXT")
-   @NotBlank(message = "Você deve informar a sua biografia")
+   @Column(name="biografia",nullable=true,  columnDefinition = "TEXT")
    @Schema(description = "biografia do autor", requiredMode = Schema.RequiredMode.REQUIRED)
    private String biografia;
 

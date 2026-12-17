@@ -25,18 +25,12 @@ public class Livro {
     @Schema(description = "id do livro cadastrado",  requiredMode = Schema.RequiredMode.REQUIRED)
     private  Integer id;
 
-    @Column(name="nome",nullable=false)
-    @NotBlank(message = "Você deve informar o nome do livro")
-    @Schema(description = "nome do livro", example = "Dom Casmurro" ,requiredMode = Schema.RequiredMode.REQUIRED)
-    private String nome;
-
     @Column(name="titulo",nullable=false)
     @NotBlank(message = "Você deve informar título do livro")
     @Schema(description = "título do livro", example = "Dom Casmurro" ,requiredMode = Schema.RequiredMode.REQUIRED)
     private String titulo;
 
-    @Column(name="sinopse",nullable=false,  columnDefinition = "TEXT")
-    @NotBlank(message = "Você deve pôr uma sinopse")
+    @Column(name="sinopse",  columnDefinition = "TEXT")
     @Schema(description = "É a sinopse do livro", requiredMode = Schema.RequiredMode.REQUIRED)
     private String sinopse;
 
@@ -45,8 +39,7 @@ public class Livro {
     @Schema(description = "É a data de publicação do livro",example = "31-10-2026" ,requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDate dataPublicacao;
 
-    @Column(name="numero_paginas",nullable=false)
-    @NotNull (message = "Você deve informar o número de páginas")
+    @Column(name="numero_paginas")
     @Schema(description = "É o número de páginas", requiredMode = Schema.RequiredMode.REQUIRED)
     private int numeroPaginas;
 
@@ -54,11 +47,6 @@ public class Livro {
     @NotBlank(message = "Você deve preencher o campo de isbn")
     @Schema(description = "É o isbn do livro", example = "978-8594318602", requiredMode = Schema.RequiredMode.REQUIRED)
     private String isbn;
-
-    @Column(name="titulo_original",nullable=false)
-    @NotBlank(message = "Você deve preencher o campo com o título original do livro")
-    @Schema(description = "É o título original do livro", requiredMode = Schema.RequiredMode.REQUIRED)
-    private String tituloOriginal;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -83,6 +71,6 @@ public class Livro {
     @Column(name = "foto_id", length = 100)
     private String fotoId;
 
-    @Column(name = "url_arquivo", nullable = true)
+    @Column(name = "url_arquivo")
     private String urlArquivo;
 }

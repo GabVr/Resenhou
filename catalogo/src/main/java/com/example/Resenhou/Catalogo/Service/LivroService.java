@@ -184,11 +184,9 @@ public class LivroService {
     )
     public Livro atualizarLivroPorId(Integer id, Livro dadosLivro){
         Livro livroAtualizado = encontrarLivroPorId(id);
-        livroAtualizado.setNome(dadosLivro.getNome());
         livroAtualizado.setSinopse(dadosLivro.getSinopse());
         livroAtualizado.setNumeroPaginas(dadosLivro.getNumeroPaginas());
         livroAtualizado.setIsbn(dadosLivro.getIsbn());
-        livroAtualizado.setTituloOriginal(dadosLivro.getTituloOriginal());
         livroAtualizado.setTitulo(dadosLivro.getTitulo());
         livroAtualizado.setGeneros(dadosLivro.getGeneros());
         livroAtualizado.setDataPublicacao(dadosLivro.getDataPublicacao());
