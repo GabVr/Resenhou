@@ -260,4 +260,11 @@ public class AvaliacaoController {
         avaliacaoService.deletarAvaliacaoPorId(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/minhas")
+    public ResponseEntity<List<Avaliacao>> listarMinhas() {
+        return ResponseEntity.ok(
+            avaliacaoService.encontrarMinhasAvaliacoes()
+        );
+    }
 }
