@@ -183,6 +183,13 @@ function criarCardLivro(livro) {
         <h3>${escaparHtml(livro.titulo)}</h3>
         <p>${escaparHtml(nomesAutores || "Autor não informado")}</p>
 
+        <button type="button"
+          class="btn btn-outline-moss btn-sm mt-2"
+          data-action="avaliacoes"
+          data-id="${Number(livro.id)}">
+          Ver / escrever avaliações
+        </button>
+
         <div class="d-flex flex-wrap gap-2 mt-3" data-admin-only>
           <button type="button" class="btn btn-outline-moss btn-sm"
                   data-action="editar" data-id="${Number(livro.id)}">
@@ -371,7 +378,7 @@ function montarFormulario(livro) {
       .forEach((opcao) => {
         opcao.checked = idsGeneros.has(Number(opcao.value));
       });
-    }
+  }
 }
 
 async function abrirFormulario(id = null) {
@@ -601,8 +608,8 @@ async function buscarOpenLibrary() {
     const pareceISBN = /^[0-9Xx]{10}$|^[0-9]{13}$/.test(isbnLimpo);
 
     const url = pareceISBN
-        ? `/api/livros/externo/openlibrary/isbn/${encodeURIComponent(isbnLimpo)}`
-        : `/api/livros/externo/openlibrary/titulo?titulo=${encodeURIComponent(termo)}`;
+      ? `/api/livros/externo/openlibrary/isbn/${encodeURIComponent(isbnLimpo)}`
+      : `/api/livros/externo/openlibrary/titulo?titulo=${encodeURIComponent(termo)}`;
 
     const resposta = await requisicao(url);
     const dados = await resposta.json();
@@ -639,15 +646,15 @@ async function buscarOpenLibrary() {
     `).join("");
 
     resultados.querySelectorAll("[data-selecionar-openlibrary]")
-        .forEach((botaoSelecionar) => {
-          botaoSelecionar.addEventListener("click", () => {
-            preencherDadosOpenLibrary(
-                livrosEncontrados[
-                    Number(botaoSelecionar.dataset.selecionarOpenlibrary)
-                    ]
-            );
-          });
+      .forEach((botaoSelecionar) => {
+        botaoSelecionar.addEventListener("click", () => {
+          preencherDadosOpenLibrary(
+            livrosEncontrados[
+            Number(botaoSelecionar.dataset.selecionarOpenlibrary)
+            ]
+          );
         });
+      });
 
   } catch (erro) {
     resultados.innerHTML = `
@@ -678,14 +685,14 @@ function preencherDadosOpenLibrary(livro) {
   const datas = livro.datasPublicacao || [];
 
   const dataCompleta = datas.find(data =>
-      /^\d{4}-\d{2}-\d{2}$/.test(data)
+    /^\d{4}-\d{2}-\d{2}$/.test(data)
   );
 
   campos.dataPublicacao.value = dataCompleta || "";
 
   // Mensagem
   erroLivro.textContent =
-      "Dados importados. Confira e complete as informações restantes.";
+    "Dados importados. Confira e complete as informações restantes.";
 
   erroLivro.classList.remove("d-none");
 }

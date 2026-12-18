@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
+import com.example.Resenhou.Leitura.Dto.AvaliacaoRequest;
 
 import java.util.List;
 
@@ -36,12 +37,6 @@ public class AvaliacaoController {
                             schema = @Schema(implementation = Avaliacao.class)) }),
 
             @ApiResponse(
-                    responseCode = "404",
-                    description = "vai retornar apenas: []",
-                    content = @Content
-            ),
-
-            @ApiResponse(
                     responseCode = "500",
                     description = "Vai ser um erro no servidor, sendo alguma condição inesperada no caminho da requisição",
                     content = @Content
@@ -60,15 +55,10 @@ public class AvaliacaoController {
     @ApiResponses(value = {
 
             @ApiResponse(
-                    responseCode = "302",
+                    responseCode = "200",
                     description = "vai mostrar a avaliação encontrada (JSON)",
                     content = { @Content(mediaType = "application/json",
                             schema = @Schema(implementation = Avaliacao.class)) }),
-
-            @ApiResponse(responseCode = "404",
-                    description = "Não foi possível encontrar a avaliação por meio do ID",
-                    content = @Content),
-
 
             @ApiResponse(
                     responseCode = "400",
@@ -78,14 +68,24 @@ public class AvaliacaoController {
             ),
 
             @ApiResponse(
+                responseCode = "404",
+                description = "Avaliação não encontrada",
+                content = @Content
+            ),
+
+            @ApiResponse(
                     responseCode = "500",
                     description = "Vai ser um erro no servidor, sendo alguma condição inesperada no JSON",
                     content = @Content
 
             )
     })
-    public ResponseEntity<Avaliacao> listarPorId(@Parameter(description = "O id utilizado para a busca")@PathVariable Integer id){
-       return ResponseEntity.status(HttpStatus.FOUND).body(avaliacaoService.encontrarAvaliacaoPorId(id));
+    public ResponseEntity<Avaliacao> listarPorId(
+        @PathVariable Integer id
+    ) {
+        return ResponseEntity.ok(
+            avaliacaoService.encontrarAvaliacaoPorId(id)
+        );
     }
 
 
@@ -95,15 +95,10 @@ public class AvaliacaoController {
     )
     @ApiResponses(value = {
             @ApiResponse(
-                    responseCode = "302",
-                    description = "Vai mostrar a avaliação (JSON) com base no id do autor",
+                    responseCode = "200",
+                    description = "Vai mostrar a avaliação (JSON) com base no id do usuario",
                     content = {@Content(mediaType = "application/json",
                             schema = @Schema(implementation = Avaliacao.class)) }),
-
-            @ApiResponse(responseCode = "404",
-                    description = "Não foi possível encontrar o usuário por ID",
-                    content = @Content),
-
 
             @ApiResponse(
                     responseCode = "400",
@@ -118,8 +113,12 @@ public class AvaliacaoController {
                     content = @Content
             )
     })
-    public ResponseEntity<Avaliacao> listarPorUsuario(@Parameter(description = "O id do usuário utilizado para a busca")@RequestParam Integer usuarioId){
-        return ResponseEntity.status(HttpStatus.FOUND).body(avaliacaoService.encontrarAvalicaoPorUsuario(usuarioId));
+    public ResponseEntity<List<Avaliacao>> listarPorUsuario(
+        @RequestParam Integer usuarioId
+    ) {
+        return ResponseEntity.ok(
+            avaliacaoService.encontrarAvalicaoPorUsuario(usuarioId)
+        );
     }
 
 
@@ -129,15 +128,10 @@ public class AvaliacaoController {
     )
     @ApiResponses(value = {
             @ApiResponse(
-                    responseCode = "302",
+                    responseCode = "200",
                     description = "Vai mostrar a avaliação (JSON) com base no id do livro",
                     content = {@Content(mediaType = "application/json",
                             schema = @Schema(implementation = Avaliacao.class)) }),
-
-            @ApiResponse(responseCode = "404",
-                    description = "Não foi possível encontrar a avaliação por meio do ID do livro",
-                    content = @Content),
-
 
             @ApiResponse(
                     responseCode = "400",
@@ -152,8 +146,12 @@ public class AvaliacaoController {
                     content = @Content
             )
     })
-    public ResponseEntity<Avaliacao> listarPorLivro(@Parameter(description = "O id do livro utilizado para a busca")@RequestParam Integer livroId){
-        return ResponseEntity.status(HttpStatus.FOUND).body(avaliacaoService.encontrarAvaliacaoPorLivro(livroId));
+    public ResponseEntity<List<Avaliacao>> listarPorLivro(
+        @RequestParam Integer livroId
+    ) {
+        return ResponseEntity.ok(
+            avaliacaoService.encontrarAvaliacaoPorLivro(livroId)
+        );
     }
 
 
@@ -183,9 +181,14 @@ public class AvaliacaoController {
 
             )
     })
-    public ResponseEntity<Avaliacao> salvarAvaliacao(@RequestBody @Valid Avaliacao avaliacao){
-        Avaliacao novaAvaliacao = avaliacaoService.salvarAvaliacao(avaliacao);
-        return ResponseEntity.status(HttpStatus.CREATED).body(novaAvaliacao);
+    public ResponseEntity<Avaliacao> salvarAvaliacao(
+        @RequestBody @Valid AvaliacaoRequest dados
+    ) {
+        Avaliacao avaliacao = avaliacaoService.salvarAvaliacao(
+            dados.toEntity()
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(avaliacao);
     }
 
 
@@ -214,9 +217,16 @@ public class AvaliacaoController {
 
             )
     })
-    public ResponseEntity<Avaliacao> atualizarAvaliacao(@Parameter(description = "O id utilizado para a busca")@PathVariable Integer id, @RequestBody @Valid Avaliacao avaliacao){
-        Avaliacao avaliacaoAtualizada = avaliacaoService.atualizarAvaliacaoPorId(id, avaliacao);
-        return ResponseEntity.ok().body(avaliacaoAtualizada);
+    public ResponseEntity<Avaliacao> atualizarAvaliacao(
+        @PathVariable Integer id,
+        @RequestBody @Valid AvaliacaoRequest dados
+    ) {
+        Avaliacao avaliacao = avaliacaoService.atualizarAvaliacaoPorId(
+            id,
+            dados.toEntity()
+        );
+
+        return ResponseEntity.ok(avaliacao);
     }
 
 
@@ -249,5 +259,12 @@ public class AvaliacaoController {
     public ResponseEntity<Void> deletarAvaliacao(@Parameter(description = "O id utilizado para a busca")@PathVariable Integer id){
         avaliacaoService.deletarAvaliacaoPorId(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/minhas")
+    public ResponseEntity<List<Avaliacao>> listarMinhas() {
+        return ResponseEntity.ok(
+            avaliacaoService.encontrarMinhasAvaliacoes()
+        );
     }
 }

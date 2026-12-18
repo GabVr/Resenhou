@@ -145,6 +145,15 @@ function renderizarDiario() {
             · Término: ${formatarDataDiario(leitura.dataTermino)}
             ${leitura.relido ? " · Releitura" : ""}
           </p>
+          ${leitura.dataTermino ? `
+          <button class="btn btn-moss" type="button"
+            data-action="avaliacoes"
+            data-id="${Number(leitura.livroId)}"
+            data-livro-titulo="${escaparDiario(titulo)}">
+            Avaliar livro
+          </button>
+          ` : ""}
+
 
           <div class="d-flex flex-wrap gap-2">
             <button class="btn btn-outline-moss" type="button"
@@ -244,8 +253,7 @@ areaDiario.addEventListener("click", (evento) => {
     excluindoId = id;
 
     document.querySelector("#descricaoExcluirLeitura").textContent =
-      `Deseja excluir a leitura de "${
-        encontrarLivro(leitura.livroId)?.titulo || "Livro #" + leitura.livroId
+      `Deseja excluir a leitura de "${encontrarLivro(leitura.livroId)?.titulo || "Livro #" + leitura.livroId
       }"?`;
 
     erroExcluir.classList.add("d-none");
