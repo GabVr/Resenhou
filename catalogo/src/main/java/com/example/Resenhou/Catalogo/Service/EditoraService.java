@@ -24,8 +24,8 @@ public class EditoraService {
             put = {
                     @CachePut(
                             value = "editoraPorId",
-                            key = "#result.idEditora",
-                            condition = "#result != null && #result.idEditora != null"
+                            key = "#result.id",
+                            condition = "#result != null && #result.id != null"
                     )
             },
             evict = {

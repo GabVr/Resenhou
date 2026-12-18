@@ -17,7 +17,7 @@
     <nav class="main-nav d-none d-lg-flex">
       <a th:href="@{/catalogo}">Catálogo</a>
       <a th:href="@{/autores}">Autores</a><a th:href="@{/editoras}">Editoras</a>
-      <a th:href="@{/listas}">Listas</a><a th:href="@{/noticias}">Notícias</a>
+      <a th:href="@{/listas}">Listas</a>
     </nav>
     <form class="global-search ms-auto" id="globalSearch"><span>⌕</span><input id="globalSearchInput" placeholder="Buscar livros, autores..." aria-label="Buscar livros e autores"></form>
     <a class="avatar avatar-small text-decoration-none" th:href="@{/perfil}" aria-label="Abrir perfil">MC</a>
@@ -85,15 +85,6 @@
         </div>
       </div>
     </div>
-  </section>
-
-  <!-- Últimas notícias -->
-  <section class="content-section container">
-    <div class="section-title">
-      <div><span class="eyebrow">PARA FICAR POR DENTRO</span><h2>Últimas notícias literárias</h2></div>
-      <a th:href="@{/noticias}">Ver todas →</a>
-    </div>
-    <div id="noticiasHome" class="row g-4"></div>
   </section>
 
 </main>
