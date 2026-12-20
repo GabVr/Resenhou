@@ -1,14 +1,7 @@
 # 🗣️ Resenhou
 
-![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.1-6DB33F?logo=springboot&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
-![Maven](https://img.shields.io/badge/Maven-build-C71A36?logo=apachemaven&logoColor=white)
-![Arquitetura](https://img.shields.io/badge/arquitetura-microsservi%C3%A7os-blueviolet)
-![OpenAPI](https://img.shields.io/badge/OpenAPI-Swagger%20UI-85EA2D?logo=swagger&logoColor=black)
 
-> Plataforma construída em **arquitetura de microsserviços** com Java e Spring Boot, organizada em um **monorepo** e executada via **Docker Compose**.
+Plataforma construída em **arquitetura de microsserviços** com Java e Spring Boot, organizada em um **monorepo** e executada via **Docker Compose**.
 
 O Resenhou é uma plataforma inspirada no Letterboxd, voltada para quem ama livros: descobrir, avaliar, organizar e compartilhar experiências de leitura. Os usuários podem explorar um catálogo de livros, acompanhar o progresso no diário de leitura, escrever avaliações e resenhas e montar listas personalizadas, incluindo a lista “Quero ler”. O sistema é dividido em microsserviços por domínio de negócio (usuários, catálogo e leitura), o que permite desenvolver, testar e escalar cada parte de forma independente. Como próximos passos, o projeto prevê notícias literárias por meio de uma API externa e recursos sociais, como seguidores, curtidas, comentários e feed de atividades.
 ---
