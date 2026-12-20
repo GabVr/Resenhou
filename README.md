@@ -4,6 +4,7 @@
 Plataforma construída em **arquitetura de microsserviços** com Java e Spring Boot, organizada em um **monorepo** e executada via **Docker Compose**.
 
 O Resenhou é uma plataforma inspirada no Letterboxd, voltada para quem ama livros: descobrir, avaliar, organizar e compartilhar experiências de leitura. Os usuários podem explorar um catálogo de livros, acompanhar o progresso no diário de leitura, escrever avaliações e resenhas e montar listas personalizadas, incluindo a lista “Quero ler”. O sistema é dividido em microsserviços por domínio de negócio (usuários, catálogo e leitura), o que permite desenvolver, testar e escalar cada parte de forma independente. Como próximos passos, o projeto prevê notícias literárias por meio de uma API externa e recursos sociais, como seguidores, curtidas, comentários e feed de atividades.
+
 ---
 
 ## 🏗️ Arquitetura
