@@ -203,6 +203,7 @@ Um usuário é criado automaticamente para facilitar os testes.
 | `INITIAL_USER_PASSWORD` | Senha |
 | `INITIAL_USER_CPF` | CPF |
 | `INITIAL_USER_BIO` | Biografia |
+| `INITIAL_USER_TIPO` | tipo Usuário |
 
 > ⚠️ Em produção, **troque ou desative** o usuário inicial.
 
