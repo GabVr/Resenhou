@@ -45,6 +45,7 @@ formCadastro.addEventListener("submit", async (event) => {
         username: username,
         email: email,
         senha: senha,
+        usuario: usuario,
         dataCadastro: obterDataAtual(),
         biografia: biografia || null,
         cpf: cpf
